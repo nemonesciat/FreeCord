@@ -1,0 +1,4 @@
+/target/
+/.local-prototype/
+.env*
+*.sqlite*

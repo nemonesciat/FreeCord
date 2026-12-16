@@ -1,0 +1,25 @@
+{
+  "id": "first-tide-v1",
+  "players": [2, 3, 4],
+  "board": { "width": 15, "height": 15, "wrap": false, "directions": ["N", "E", "S", "W"] },
+  "turns": 24,
+  "deadlineHours": 24,
+  "ordersPerTurn": 3,
+  "maxSettlements": 3,
+  "startingStores": 4,
+  "startingScouts": 1,
+  "visionRadius": 2,
+  "terrain": {
+    "meadow": { "passable": true, "yield": 2 },
+    "grove": { "passable": true, "yield": 1 },
+    "ridge": { "passable": true, "yield": 0 },
+    "sea": { "passable": false, "yield": 0 }
+  },
+  "orders": {
+    "move": { "stores": 0 },
+    "settle": { "stores": 5, "minDistance": 3 },
+    "beacon": { "stores": 4 },
+    "survey": { "stores": 0, "radius": 3 }
+  },
+  "pointsPerTurn": { "settlement": 1, "linkedBeacon": 2 }
+}
