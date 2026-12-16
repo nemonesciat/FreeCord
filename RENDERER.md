@@ -1,6 +1,6 @@
 # Renderer handoff
 
-Start with [the sample turn](fixtures/replay.json). It shows seat 0 moving north, west, north from its settlement onto a coastal ridge. Regenerate it with `cargo run --locked --example replay`. The Rust structs in src/lib.rs are the source of truth.
+Start with [the sample turn](fixtures/replay.json). It shows seat 0 moving north, west, north from its settlement onto a coastal ridge. Regenerate it with `cargo run --locked --example replay`. The Rust structs in src/replay.rs are the source of truth.
 
 ## Schema 1
 
@@ -12,3 +12,4 @@ Start with [the sample turn](fixtures/replay.json). It shows seat 0 moving north
 - Keep each seat's media private. Never send a serialized Game or database to the renderer. Cache by campaign, seat, turn, view and renderer version.
 
 The renderer is intentionally separate. A Rust renderer can accept &Replay and return encoded bytes, or a standalone program can consume the JSON fixture. No image library or process interface is required yet.
+The storage adapter exposes `Store::replay_for(channel, user)` for a verified interaction. It returns an owned replay or None. Release the storage lock before encoding media.

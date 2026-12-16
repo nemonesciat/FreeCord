@@ -93,7 +93,7 @@
           "scouts": []
         },
         {
-          "terrain": "grove",
+          "terrain": "meadow",
           "building": {
             "owner": 0,
             "kind": "settle"
@@ -438,7 +438,7 @@
           "scouts": []
         },
         {
-          "terrain": "grove",
+          "terrain": "meadow",
           "building": {
             "owner": 0,
             "kind": "settle"
@@ -799,7 +799,7 @@
           "scouts": []
         },
         {
-          "terrain": "grove",
+          "terrain": "meadow",
           "building": {
             "owner": 0,
             "kind": "settle"
@@ -1172,7 +1172,7 @@
           "scouts": []
         },
         {
-          "terrain": "grove",
+          "terrain": "meadow",
           "building": {
             "owner": 0,
             "kind": "settle"
