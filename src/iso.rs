@@ -723,7 +723,7 @@ fn draw(
         }
     }
     // Film grain and a vignette over the finished plate.
-    for (i, pixel) in rgb.chunks_exact_mut(3).enumerate() {
+    for (i, pixel) in rgb.as_chunks_mut::<3>().0.iter_mut().enumerate() {
         let (c, r) = (i % stride, i / stride);
         let u = (c as Real + 0.5) / width as Real * 2. - 1.;
         let v = (r as Real + 0.5) / height as Real * 2. - 1.;
@@ -801,7 +801,7 @@ pub fn gif(replay: &Replay) -> Option<Vec<u8>> {
     // One palette for the whole loop, so colours do not shimmer between frames.
     let mut sample = Vec::new();
     for plate in plates.iter().step_by(6) {
-        for p in plate.chunks_exact(3).step_by(3) {
+        for p in plate.as_chunks::<3>().0.iter().step_by(3) {
             sample.extend_from_slice(&[p[0], p[1], p[2], 255]);
         }
     }
@@ -816,7 +816,9 @@ pub fn gif(replay: &Replay) -> Option<Vec<u8>> {
     let mut shown: Vec<u8> = Vec::new();
     for plate in &plates {
         let indexed: Vec<u8> = plate
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|p| quant.index_of(&[p[0], p[1], p[2], 255]) as u8)
             .collect();
         // After the first frame, only pixels that changed are stored.
