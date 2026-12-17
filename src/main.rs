@@ -8,6 +8,8 @@ use axum::{
 use ed25519_dalek::{Signature, VerifyingKey};
 use freecord::store::Store;
 use serde_json::Value;
+mod media;
+use media::Media;
 use std::{
     env,
     sync::{Arc, Mutex},
@@ -18,6 +20,7 @@ use std::{
 struct App {
     key: VerifyingKey,
     store: Arc<Mutex<Store>>,
+    media: Media,
 }
 fn now() -> u64 {
     SystemTime::now()
@@ -44,14 +47,27 @@ async fn interaction(
 ) -> Result<Json<Value>, StatusCode> {
     verify(&app.key, &headers, &body, now()).ok_or(StatusCode::UNAUTHORIZED)?;
     let request = serde_json::from_slice(&body).map_err(|_| StatusCode::BAD_REQUEST)?;
-    tokio::task::spawn_blocking(move || app.store.lock().unwrap().handle(&request, now()))
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .map(Json)
-        .map_err(|e| {
-            eprintln!("Store error: {e}");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })
+    let store = app.store.clone();
+    let (reply, job) = tokio::task::spawn_blocking(move || {
+        let mut store = store.lock().unwrap();
+        let mut reply = store.handle(&request, now())?;
+        // A picture is optional: never fail the panel over it.
+        let job = media::plan(&store, &request, &mut reply).unwrap_or_else(|e| {
+            eprintln!("Panel image error: {e}");
+            None
+        });
+        Ok::<_, Box<dyn std::error::Error + Send + Sync>>((reply, job))
+    })
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .map_err(|e| {
+        eprintln!("Store error: {e}");
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+    if let Some(job) = job {
+        app.media.spawn(job);
+    }
+    Ok(Json(reply))
 }
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
@@ -63,6 +79,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let app = App {
         key,
         store: store.clone(),
+        media: Media::new(
+            env::var("FREECORD_DISCORD_API").unwrap_or("https://discord.com/api/v10".into()),
+            store.clone(),
+        )?,
     };
     let listener =
         tokio::net::TcpListener::bind(env::var("FREECORD_BIND").unwrap_or("127.0.0.1:3000".into()))

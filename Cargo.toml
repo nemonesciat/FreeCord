@@ -5,10 +5,19 @@ edition = "2024"
 publish = false
 
 [dependencies]
+gif = "0.13"
+color_quant = "1"
+krawa-core = { path = "vendor/krawa-core" }
+krawa-png = { path = "vendor/krawa-png" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 axum = "0.8"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["multipart", "rustls-tls"] }
 ed25519-dalek = "2"
 hex = "0.4"
+
+# The renderer is per-pixel math; unoptimised it makes `cargo test` crawl.
+[profile.dev.package.freecord]
+opt-level = 2
