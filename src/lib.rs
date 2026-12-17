@@ -2,6 +2,7 @@
 pub mod board;
 pub mod discord;
 pub mod game;
+pub mod iso;
 pub mod replay;
 pub mod rules;
 pub mod store;

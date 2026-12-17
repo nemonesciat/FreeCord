@@ -33,6 +33,38 @@ impl Store {
         Ok(game.replays.into_iter().find(|r| r.seat == seat))
     }
 
+    /// The animation belonging on a user's panel, with a filename that changes exactly when
+    /// the picture does. Before the first turn resolves this is the opening position.
+    pub fn media_for(&self, channel: &str, user: &str) -> Result<Option<(String, crate::Replay)>> {
+        let row: Option<String> = self
+            .0
+            .query_row("SELECT room FROM rooms WHERE channel=?", [channel], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        let Some(raw) = row else { return Ok(None) };
+        let room: Room = serde_json::from_str(&raw)?;
+        let Some(game) = room.game else {
+            return Ok(None);
+        };
+        let Some(seat) = game.players.iter().position(|p| p.id == user) else {
+            return Ok(None);
+        };
+        let replay = match game.replays.iter().find(|r| r.seat == seat) {
+            Some(replay) => replay.clone(),
+            None => crate::Replay {
+                schema: 1,
+                width: crate::WIDTH,
+                height: crate::WIDTH,
+                seat,
+                turn: 0,
+                frames: vec![game.frame(seat)],
+            },
+        };
+        let name = format!("first-tide-{}-s{seat}-t{}.gif", room.key, replay.turn);
+        Ok(Some((name, replay)))
+    }
+
     pub fn open(path: &str) -> Result<Self> {
         let db = Connection::open(path)?;
         db.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS rooms(channel TEXT PRIMARY KEY, room TEXT NOT NULL, deadline INTEGER);")?;

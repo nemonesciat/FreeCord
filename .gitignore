@@ -2,3 +2,4 @@
 /.local-prototype/
 .env*
 *.sqlite*
+/rendered/

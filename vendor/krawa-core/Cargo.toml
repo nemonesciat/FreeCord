@@ -1,0 +1,17 @@
+[package]
+name = "krawa-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "A 2D signed-distance field engine: rules, primitives and pixels, with no dependencies but std and no opinion about what it is drawing."
+
+[lints.rust]
+# Copied from the repository's `[workspace.lints]` when these crates stopped inheriting:
+# a crate consumed from outside a workspace cannot inherit, and a lint that is lost on the way
+# out is lost silently — `forbid(unsafe_code)` cannot even be relaxed per site.
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[dependencies]
